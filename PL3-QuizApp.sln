@@ -7,14 +7,21 @@ EndProject
 Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "QuizApp.Tests", "tests\QuizApp.Tests\QuizApp.Tests.fsproj", "{EF8EA9A1-6F6C-4472-8639-6B87830D7997}"
 EndProject
 Global
-    GlobalSection(SolutionConfigurationPlatforms) = preSolution
-        Debug|Any CPU = Debug|Any CPU
-        Release|Any CPU = Release|Any CPU
-    EndGlobalSection
-    GlobalSection(ProjectConfigurationPlatforms) = postSolution
-        {B61E164C-E8E9-4601-AF8C-B3C96D1872BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-        {B61E164C-E8E9-4601-AF8C-B3C96D1872BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-        {EF8EA9A1-6F6C-4472-8639-6B87830D7997}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-        {EF8EA9A1-6F6C-4472-8639-6B87830D7997}.Debug|Any CPU.Build.0 = Debug|Any CPU
-    EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B61E164C-E8E9-4601-AF8C-B3C96D1872BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B61E164C-E8E9-4601-AF8C-B3C96D1872BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B61E164C-E8E9-4601-AF8C-B3C96D1872BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B61E164C-E8E9-4601-AF8C-B3C96D1872BD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EF8EA9A1-6F6C-4472-8639-6B87830D7997}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EF8EA9A1-6F6C-4472-8639-6B87830D7997}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EF8EA9A1-6F6C-4472-8639-6B87830D7997}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EF8EA9A1-6F6C-4472-8639-6B87830D7997}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
 EndGlobal
