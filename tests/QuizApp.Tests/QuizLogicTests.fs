@@ -132,3 +132,69 @@ let ``Wrong, missing or mismatched answers are not correct`` () =
     Assert.False(checkAnswer (Some (WrittenText "match")) (Some (WrittenText "switch")))
     Assert.False(checkAnswer (Some (WrittenText "match")) None)                 // not answered
     Assert.False(checkAnswer (Some (OptionIndex 1)) (Some (WrittenText "1")))   // wrong kind
+
+// ---------------------------------------------------------------
+// Taking the quiz and scoring
+// The 5 starter questions are worth 2 points each = 10 points total
+// ---------------------------------------------------------------
+
+/// A state where a student is logged in and ready to take the quiz
+let asStudent = start |> signUpStudent "hatem" "pass1"
+
+/// Answers the questions in order, one submitAnswer call per answer
+let answerAll (answers: AnswerValue list) (state: AppState) =
+    answers |> List.fold (fun s a -> submitAnswer a s) state
+
+let allCorrect =
+    [ OptionIndex 1; OptionIndex 0; OptionIndex 2; WrittenText "match"; WrittenText "functions" ]
+
+let allWrong =
+    [ OptionIndex 0; OptionIndex 1; OptionIndex 0; WrittenText "switch"; WrittenText "values" ]
+
+[<Fact>]
+let ``All correct answers give full marks`` () =
+    let state = asStudent |> answerAll allCorrect
+    Assert.Equal((10, 10), computeScore state)
+
+[<Fact>]
+let ``All wrong answers give zero`` () =
+    let state = asStudent |> answerAll allWrong
+    Assert.Equal((0, 10), computeScore state)
+
+[<Fact>]
+let ``Partly correct answers give a partial score`` () =
+    // first 3 correct, last 2 wrong -> 3 x 2 = 6 points
+    let answers = List.take 3 allCorrect @ List.skip 3 allWrong
+    let state = asStudent |> answerAll answers
+    Assert.Equal((6, 10), computeScore state)
+
+[<Fact>]
+let ``Unanswered questions score nothing but still count in the total`` () =
+    Assert.Equal((0, 10), computeScore asStudent)
+
+[<Fact>]
+let ``Submitting an answer moves to the next question`` () =
+    let state = asStudent |> submitAnswer (OptionIndex 1)
+    Assert.Equal(1, state.Quiz.CurrentPos)
+    Assert.Equal(Some (OptionIndex 1), state.Quiz.UserAnswers |> Map.tryFind 1)
+    Assert.False(state.Quiz.IsCompleted)
+
+[<Fact>]
+let ``Quiz is completed after the last question and ignores extra answers`` () =
+    let finished = asStudent |> answerAll allCorrect
+    let afterExtra = finished |> submitAnswer (OptionIndex 3)
+    Assert.True(finished.Quiz.IsCompleted)
+    Assert.Equal(finished, afterExtra)   // nothing changed
+
+[<Fact>]
+let ``Restart clears answers and goes back to the first question`` () =
+    let state = asStudent |> answerAll allCorrect |> restartQuiz
+    Assert.Equal(0, state.Quiz.CurrentPos)
+    Assert.True(state.Quiz.UserAnswers.IsEmpty)
+    Assert.False(state.Quiz.IsCompleted)
+
+[<Fact>]
+let ``Functions return a new state and never change the old one`` () =
+    let before = asStudent
+    let _after = before |> submitAnswer (OptionIndex 1)
+    Assert.Equal(0, before.Quiz.CurrentPos)      // immutability: old state untouched
