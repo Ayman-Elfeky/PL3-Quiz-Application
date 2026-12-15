@@ -1,3 +1,4 @@
+
 open System
 open System.Drawing
 open System.Windows.Forms
@@ -41,13 +42,27 @@ let main _ =
     let txtName = new TextBox(Left = 250, Top = 92, Width = 250, Font = fontBody)
     let lblPass = new Label(Text = "Password:", Left = 140, Top = 175, Width = 100, Font = fontBody)
     let txtPass = new TextBox(Left = 250, Top = 172, Width = 250, Font = fontBody, UseSystemPasswordChar = true)
+
+    let chkShowPassword =
+        new CheckBox(
+            Text = "Show",
+            Left = 510,
+            Top = 174,
+            Width = 80,
+            Font = fontBody
+        )
+
     let btnLogin = new Button(Text = "Login", Left = 250, Top = 220, Width = 115, Height = 36, Font = fontSub)
     let btnSignUp = new Button(Text = "Sign Up", Left = 375, Top = 220, Width = 125, Height = 36, Font = fontSub)
     let btnSubmitSignUp = new Button(Text = "Create Account", Left = 250, Top = 220, Width = 115, Height = 36, Font = fontSub, Visible = false)
     let btnBackToLogin = new Button(Text = "Back to Login", Left = 375, Top = 220, Width = 125, Height = 36, Font = fontSub, Visible = false)
     let lblLoginStatus = new Label(Left = 140, Top = 275, Width = 400, Height = 40, ForeColor = Color.Firebrick, Font = fontBody)
 
-    pnlLogin.Controls.AddRange([| lblLoginTitle :> Control; lblName; txtName; lblUser; txtUser; lblPass; txtPass; btnLogin; btnSignUp; btnSubmitSignUp; btnBackToLogin; lblLoginStatus |])
+    pnlLogin.Controls.AddRange([| lblLoginTitle :> Control; lblName; txtName; lblUser; txtUser; lblPass; txtPass; chkShowPassword; btnLogin; btnSignUp; btnSubmitSignUp; btnBackToLogin; lblLoginStatus |])
+
+    chkShowPassword.CheckedChanged.Add(fun _ ->
+        txtPass.UseSystemPasswordChar <- not chkShowPassword.Checked
+    )
 
     // ==========================================
     // 2. ADMIN DASHBOARD PANEL
@@ -69,6 +84,7 @@ let main _ =
 
     // MCQ specific controls
     let pnlMcqFields = new Panel(Left = 30, Top = 145, Width = 610, Height = 190)
+
     let optBoxes =
         [| 0 .. 3 |]
         |> Array.map (fun i ->
@@ -76,6 +92,7 @@ let main _ =
             let tb = new TextBox(Left = 140, Top = i * 35 + 2, Width = 470, Font = fontBody)
             pnlMcqFields.Controls.AddRange([| lbl :> Control; tb |])
             tb)
+
     let lblCorrectOpt = new Label(Text = "Correct Option:", Left = 0, Top = 148, Width = 130, Font = fontBody)
     let cmbCorrectOpt = new ComboBox(Left = 140, Top = 145, Width = 200, DropDownStyle = ComboBoxStyle.DropDownList, Font = fontBody)
     cmbCorrectOpt.Items.AddRange([| "Option 1" :> obj; "Option 2"; "Option 3"; "Option 4" |])
@@ -91,7 +108,8 @@ let main _ =
     cmbType.SelectedIndexChanged.Add(fun _ ->
         let isMcq = (cmbType.SelectedIndex = 0)
         pnlMcqFields.Visible <- isMcq
-        pnlWrittenFields.Visible <- not isMcq)
+        pnlWrittenFields.Visible <- not isMcq
+    )
 
     let btnAddQuestion = new Button(Text = "Add Question to Quiz", Left = 170, Top = 350, Width = 200, Height = 38, Font = fontSub)
     let lblAdminStatus = new Label(Left = 30, Top = 405, Width = 610, Height = 35, ForeColor = Color.DarkGreen, Font = fontSub)
@@ -111,6 +129,7 @@ let main _ =
 
     let pnlAnswerArea = new Panel(Left = 30, Top = 175, Width = 610, Height = 170)
     let txtStudentWritten = new TextBox(Left = 0, Top = 10, Width = 450, Font = new Font("Segoe UI", 11.0f), Visible = false)
+
     let radioMap : Map<int, RadioButton> =
         [ 0 .. 3 ]
         |> List.map (fun idx ->
@@ -118,6 +137,7 @@ let main _ =
             pnlAnswerArea.Controls.Add(rb)
             (idx, rb))
         |> Map.ofList
+
     pnlAnswerArea.Controls.Add(txtStudentWritten)
 
     let btnSubmitAns = new Button(Text = "Submit Answer", Left = 30, Top = 365, Width = 160, Height = 38, Font = fontSub)
@@ -161,7 +181,9 @@ let main _ =
                 match state.StatusMessage with
                 | Some m -> m
                 | None -> sprintf "Currently stored questions: %d" (List.length state.QuestionOrder)
+
             lstGrades.Items.Clear()
+
             state.Users
             |> Map.toList
             |> List.choose (fun (_, user) ->
@@ -246,13 +268,16 @@ let main _ =
         |> Observable.choose (fun _ ->
             let prompt = txtQPrompt.Text
             let pts = int numPoints.Value
+
             if cmbType.SelectedIndex = 0 then
                 let opts =
                     optBoxes
                     |> Array.mapi (fun i tb -> (i, tb.Text.Trim()))
                     |> Array.filter (fun (_, s) -> not (String.IsNullOrWhiteSpace(s)))
                     |> Map.ofArray
+
                 let correctIdx = cmbCorrectOpt.SelectedIndex
+
                 if Map.count opts < 2 || not (Map.containsKey correctIdx opts) then
                     MessageBox.Show("Provide at least 2 options and ensure the selected correct option is not empty.") |> ignore
                     None
@@ -262,6 +287,7 @@ let main _ =
                     Some (CreateQuestion (prompt, MultipleChoice opts, pts, OptionIndex correctIdx))
             else
                 let ans = txtWrittenAns.Text.Trim()
+
                 if String.IsNullOrWhiteSpace(ans) then
                     MessageBox.Show("Provide the expected written answer.") |> ignore
                     None
@@ -275,10 +301,12 @@ let main _ =
         |> Observable.choose (fun _ ->
             let selectedOpt =
                 radioMap |> Map.tryPick (fun idx rb -> if rb.Visible && rb.Checked then Some (OptionIndex idx) else None)
+
             let writtenOpt =
                 if txtStudentWritten.Visible && not (String.IsNullOrWhiteSpace(txtStudentWritten.Text)) then
                     Some (WrittenText txtStudentWritten.Text)
-                else None
+                else
+                    None
 
             match selectedOpt, writtenOpt with
             | Some ans, _ -> Some (SubmitQuizAnswer ans)
