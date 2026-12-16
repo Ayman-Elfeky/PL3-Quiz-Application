@@ -4,8 +4,9 @@ open System
 open Domain
 open QuizData
 
-let normalize (text: string) : string =
-    text.Trim().ToLowerInvariant()
+let normalize : string -> string =
+    (fun (text: string) -> if isNull text then "" else text.Trim())
+    >> (fun (trimmed: string) -> trimmed.ToLowerInvariant())
 
 // --- Authentication & Role Routing ---
 
@@ -28,7 +29,7 @@ let login (username: string) (password: string) (state: AppState) : AppState =
 
 let signUpStudentWithName (name: string) (username: string) (password: string) (state: AppState) : AppState =
     let cleanUser = normalize username
-    let cleanName = name.Trim()
+    let cleanName = if isNull name then "" else name.Trim()
     if String.IsNullOrWhiteSpace(cleanName) || String.IsNullOrWhiteSpace(cleanUser) || String.IsNullOrWhiteSpace(password) then
         { state with StatusMessage = Some "Name, username, and password are required." }
     elif Map.containsKey cleanUser state.Users then
@@ -101,6 +102,8 @@ let computeScore (state: AppState) : int * int =
 let submitAnswer (answer: AnswerValue) (state: AppState) : AppState =
     if List.isEmpty state.QuestionOrder then
         { state with StatusMessage = Some "No questions available." }
+    elif state.Quiz.IsCompleted || state.Quiz.CurrentPos < 0 || state.Quiz.CurrentPos >= List.length state.QuestionOrder then
+        state
     else
         let qId = List.item state.Quiz.CurrentPos state.QuestionOrder
         let nextPos = state.Quiz.CurrentPos + 1
