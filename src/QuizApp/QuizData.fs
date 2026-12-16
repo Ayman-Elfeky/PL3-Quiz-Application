@@ -8,53 +8,37 @@ let emptySession : QuizSession = {
     IsCompleted = false
 }
 
-/// Default admin account (admin / admin123)
-let defaultAdmin : User =
-    { Username = "admin"; Password = "admin123"; Role = Admin }
+let initialState : AppState =
+    let defaultAdmin = {
+        Username = "admin"
+        Name = "Administrator"
+        Password = "admin123"
+        Role = Admin
+    }
 
-/// First-class function: builds a Multiple Choice question + its correct answer
-let private multipleChoice
-    (id: int) (prompt: string) (points: int)
-    (options: string list) (correctIndex: int)
-    : Question * AnswerValue =
-    let optionMap = options |> List.indexed |> Map.ofList
-    { Id = id; Prompt = prompt; Kind = MultipleChoice optionMap; Points = points },
-    OptionIndex correctIndex
+    let starterQuestions =
+        [ 1, { Id = 1
+               Prompt = "Which F# keyword defines an immutable value?"
+               Kind = MultipleChoice (Map.ofList [ 0, "var"; 1, "let"; 2, "mut"; 3, "const" ])
+               Points = 2 }
+          2, { Id = 2
+               Prompt = "Write the F# keyword used for pattern matching."
+               Kind = Written
+               Points = 3 } ]
+        |> Map.ofList
 
-/// First-class function: builds a Written question + its correct answer
-let private written
-    (id: int) (prompt: string) (points: int) (correctText: string)
-    : Question * AnswerValue =
-    { Id = id; Prompt = prompt; Kind = Written; Points = points },
-    WrittenText correctText
+    let starterAnswers =
+        [ 1, OptionIndex 1
+          2, WrittenText "match" ]
+        |> Map.ofList
 
-/// Starter question bank: (question, correct answer) pairs
-let private starterQuestions : (Question * AnswerValue) list =
-    [ multipleChoice 1 "Which keyword declares an immutable value in F#?" 2
-          [ "mutable"; "let"; "var"; "const" ] 1
-      multipleChoice 2 "Which operator passes a value into a function (pipeline)?" 2
-          [ "|>"; "<<"; "::"; "@" ] 0
-      multipleChoice 3 "Which F# type is an immutable key/value collection?" 2
-          [ "Array"; "ResizeArray"; "Map"; "Dictionary" ] 2
-      written 4 "What is the F# keyword used for pattern matching? (one word)" 2 "match"
-      written 5 "Which F# feature lets functions be passed around like any other value? (e.g. 'first-class ...')" 2 "functions" ]
-
-let private questionMap : Map<int, Question> =
-    starterQuestions |> List.map (fun (q, _) -> q.Id, q) |> Map.ofList
-
-let private correctAnswerMap : Map<int, AnswerValue> =
-    starterQuestions |> List.map (fun (q, a) -> q.Id, a) |> Map.ofList
-
-let private questionOrder : int list =
-    starterQuestions |> List.map (fun (q, _) -> q.Id)
-
-let initialState : AppState = {
-    Users = Map.ofList [ defaultAdmin.Username, defaultAdmin ]
-    CurrentUser = None
-    CurrentScreen = LoginScreen
-    Questions = questionMap
-    CorrectAnswers = correctAnswerMap
-    QuestionOrder = questionOrder
-    Quiz = emptySession
-    StatusMessage = None
-}
+    { Users = Map.ofList [ ("admin", defaultAdmin) ]
+      Grades = Map.empty
+      CurrentUser = None
+      CurrentScreen = LoginScreen
+      AuthMode = LoginMode
+      Questions = starterQuestions
+      CorrectAnswers = starterAnswers
+      QuestionOrder = [ 1; 2 ]
+      Quiz = emptySession
+      StatusMessage = None }
